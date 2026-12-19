@@ -1,0 +1,322 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.displayName is string && data.displayName.size() <= 100 &&
+        data.email is string && data.email.size() <= 200 &&
+        isOptionalString(data, 'photoUrl', 1000) &&
+        isOptionalString(data, 'activeNovelId', 128) &&
+        data.preferredModelId is string && data.preferredModelId.size() >= 1 && data.preferredModelId.size() <= 64 &&
+        data.themePreset is string && data.themePreset in ['OBSIDIAN_AMBER', 'WARM_PARCHMENT', 'FOREST_SAGE', 'CLASSIC_INK'] &&
+        data.darkModeEnabled is bool &&
+        data.assistantPersona is string && data.assistantPersona.size() >= 1 && data.assistantPersona.size() <= 64 &&
+        data.dailyWordGoal is int && data.dailyWordGoal >= 50 && data.dailyWordGoal <= 100000 &&
+        data.wordsWrittenToday is int && data.wordsWrittenToday >= 0 && data.wordsWrittenToday <= 500000 &&
+        data.lastWritingDate is string && data.lastWritingDate.size() <= 20 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNovel(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        isOptionalString(data, 'subtitle', 200) &&
+        data.genre is string && data.genre.size() <= 80 &&
+        data.logline is string && data.logline.size() <= 600 &&
+        data.synopsis is string && data.synopsis.size() <= 15000 &&
+        data.targetWordCount is int && data.targetWordCount >= 500 && data.targetWordCount <= 500000 &&
+        data.writingStyle is string && data.writingStyle.size() <= 120 &&
+        data.povStyle is string && data.povStyle.size() <= 80 &&
+        isOptionalString(data, 'coverPrompt', 1000) &&
+        isOptionalString(data, 'coverLocalPath', 500) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChapter(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.actNumber is int && data.actNumber >= 1 && data.actNumber <= 12 &&
+        data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 500 &&
+        data.summary is string && data.summary.size() <= 4000 &&
+        data.povCharacterName is string && data.povCharacterName.size() <= 120 &&
+        data.status is string && data.status in ['IDEA', 'OUTLINED', 'DRAFTING', 'REVISED', 'COMPLETE'] &&
+        data.content is string && data.content.size() <= 250000 &&
+        data.wordCount is int && data.wordCount >= 0 && data.wordCount <= 100000 &&
+        data.targetWords is int && data.targetWords >= 100 && data.targetWords <= 50000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCharacter(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.role is string && data.role.size() >= 1 && data.role.size() <= 60 &&
+        data.tagline is string && data.tagline.size() <= 240 &&
+        data.appearance is string && data.appearance.size() <= 2000 &&
+        data.personalityTraits is string && data.personalityTraits.size() <= 2000 &&
+        data.motivations is string && data.motivations.size() <= 2000 &&
+        data.flaws is string && data.flaws.size() <= 2000 &&
+        data.backstory is string && data.backstory.size() <= 6000 &&
+        data.voiceNotes is string && data.voiceNotes.size() <= 2000 &&
+        data.arcSummary is string && data.arcSummary.size() <= 4000 &&
+        data.accentHex is string && data.accentHex.size() >= 4 && data.accentHex.size() <= 12 &&
+        data.posX is number && data.posX >= -5000 && data.posX <= 5000 &&
+        data.posY is number && data.posY >= -5000 && data.posY <= 5000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRelationship(data) {
+      return data.sourceCharacterId is string && data.sourceCharacterId.size() >= 1 && data.sourceCharacterId.size() <= 128 &&
+        data.targetCharacterId is string && data.targetCharacterId.size() >= 1 && data.targetCharacterId.size() <= 128 &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+        data.relationType is string && data.relationType in ['ALLY', 'RIVAL', 'ROMANCE', 'FAMILY', 'MENTOR', 'SECRET', 'OTHER'] &&
+        data.strength is int && data.strength >= 1 && data.strength <= 5 &&
+        data.notes is string && data.notes.size() <= 1500 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBibleEntry(data) {
+      return data.category is string && data.category in ['WORLD', 'LOCATION', 'RULE', 'FACTION', 'GLOSSARY', 'THEME'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.summary is string && data.summary.size() <= 1000 &&
+        data.details is string && data.details.size() <= 12000 &&
+        isStringList(data.tags, 15) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTimelineEvent(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.storyDateLabel is string && data.storyDateLabel.size() <= 100 &&
+        data.actNumber is int && data.actNumber >= 1 && data.actNumber <= 12 &&
+        data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 1000 &&
+        data.description is string && data.description.size() <= 4000 &&
+        isOptionalString(data, 'chapterId', 128) &&
+        isStringList(data.characterNames, 20) &&
+        data.status is string && data.status in ['PLANNED', 'DRAFTED', 'FINAL'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChatMessage(data) {
+      return data.senderRole is string && data.senderRole in ['USER', 'MODEL'] &&
+        data.persona is string && data.persona.size() <= 64 &&
+        data.modelId is string && data.modelId.size() <= 64 &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 20000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDictionaryEntry(data) {
+      return data.word is string && data.word.size() >= 1 && data.word.size() <= 100 &&
+        data.partOfSpeech is string && data.partOfSpeech.size() <= 60 &&
+        data.definition is string && data.definition.size() <= 2000 &&
+        isStringList(data.synonyms, 20) &&
+        isStringList(data.antonyms, 20) &&
+        data.usageExample is string && data.usageExample.size() <= 1000 &&
+        data.literaryTip is string && data.literaryTip.size() <= 1000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // User profile & settings
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'email', 'preferredModelId', 'themePreset', 'darkModeEnabled', 'assistantPersona', 'dailyWordGoal', 'wordsWrittenToday', 'lastWritingDate', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'activeNovelId', 'preferredModelId', 'themePreset', 'darkModeEnabled', 'assistantPersona', 'dailyWordGoal', 'wordsWrittenToday', 'lastWritingDate', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'activeNovelId', 'preferredModelId', 'themePreset', 'darkModeEnabled', 'assistantPersona', 'dailyWordGoal', 'wordsWrittenToday', 'lastWritingDate', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Dictionary lookup history
+      match /dictionaryHistory/{termId} {
+        allow get: if isOwner(userId) && isValidId(termId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(termId) &&
+          incoming().keys().hasAll(['word', 'partOfSpeech', 'definition', 'synonyms', 'antonyms', 'usageExample', 'literaryTip', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['word', 'partOfSpeech', 'definition', 'synonyms', 'antonyms', 'usageExample', 'literaryTip', 'createdAt', 'updatedAt']) &&
+          isValidDictionaryEntry(incoming());
+
+        allow update: if isOwner(userId) && isValidId(termId) &&
+          isValidDictionaryEntry(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['word', 'partOfSpeech', 'definition', 'synonyms', 'antonyms', 'usageExample', 'literaryTip', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(termId);
+      }
+
+      // Novels
+      match /novels/{novelId} {
+        allow get: if isOwner(userId) && isValidId(novelId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(novelId) &&
+          incoming().keys().hasAll(['userId', 'title', 'genre', 'logline', 'synopsis', 'targetWordCount', 'writingStyle', 'povStyle', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'subtitle', 'genre', 'logline', 'synopsis', 'targetWordCount', 'writingStyle', 'povStyle', 'coverPrompt', 'coverLocalPath', 'createdAt', 'updatedAt']) &&
+          isValidNovel(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(novelId) &&
+          isValidNovel(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'genre', 'logline', 'synopsis', 'targetWordCount', 'writingStyle', 'povStyle', 'coverPrompt', 'coverLocalPath', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(novelId);
+
+        // Chapters
+        match /chapters/{chapterId} {
+          allow get: if isOwner(userId) && isValidId(chapterId);
+          allow list: if isOwner(userId);
+
+          allow create: if isOwner(userId) && isValidId(chapterId) &&
+            incoming().keys().hasAll(['title', 'actNumber', 'orderIndex', 'summary', 'povCharacterName', 'status', 'content', 'wordCount', 'targetWords', 'createdAt', 'updatedAt']) &&
+            incoming().keys().hasOnly(['title', 'actNumber', 'orderIndex', 'summary', 'povCharacterName', 'status', 'content', 'wordCount', 'targetWords', 'createdAt', 'updatedAt']) &&
+            isValidChapter(incoming());
+
+          allow update: if isOwner(userId) && isValidId(chapterId) &&
+            isValidChapter(incoming()) &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'actNumber', 'orderIndex', 'summary', 'povCharacterName', 'status', 'content', 'wordCount', 'targetWords', 'updatedAt']);
+
+          allow delete: if isOwner(userId) && isValidId(chapterId);
+        }
+
+        // Characters
+        match /characters/{characterId} {
+          allow get: if isOwner(userId) && isValidId(characterId);
+          allow list: if isOwner(userId);
+
+          allow create: if isOwner(userId) && isValidId(characterId) &&
+            incoming().keys().hasAll(['name', 'role', 'tagline', 'appearance', 'personalityTraits', 'motivations', 'flaws', 'backstory', 'voiceNotes', 'arcSummary', 'accentHex', 'posX', 'posY', 'createdAt', 'updatedAt']) &&
+            incoming().keys().hasOnly(['name', 'role', 'tagline', 'appearance', 'personalityTraits', 'motivations', 'flaws', 'backstory', 'voiceNotes', 'arcSummary', 'accentHex', 'posX', 'posY', 'createdAt', 'updatedAt']) &&
+            isValidCharacter(incoming());
+
+          allow update: if isOwner(userId) && isValidId(characterId) &&
+            isValidCharacter(incoming()) &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'tagline', 'appearance', 'personalityTraits', 'motivations', 'flaws', 'backstory', 'voiceNotes', 'arcSummary', 'accentHex', 'posX', 'posY', 'updatedAt']);
+
+          allow delete: if isOwner(userId) && isValidId(characterId);
+        }
+
+        // Character relationships
+        match /relationships/{relationshipId} {
+          allow get: if isOwner(userId) && isValidId(relationshipId);
+          allow list: if isOwner(userId);
+
+          allow create: if isOwner(userId) && isValidId(relationshipId) &&
+            incoming().keys().hasAll(['sourceCharacterId', 'targetCharacterId', 'label', 'relationType', 'strength', 'notes', 'createdAt', 'updatedAt']) &&
+            incoming().keys().hasOnly(['sourceCharacterId', 'targetCharacterId', 'label', 'relationType', 'strength', 'notes', 'createdAt', 'updatedAt']) &&
+            isValidRelationship(incoming());
+
+          allow update: if isOwner(userId) && isValidId(relationshipId) &&
+            isValidRelationship(incoming()) &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['sourceCharacterId', 'targetCharacterId', 'label', 'relationType', 'strength', 'notes', 'updatedAt']);
+
+          allow delete: if isOwner(userId) && isValidId(relationshipId);
+        }
+
+        // Novel Bible entries
+        match /bibleEntries/{entryId} {
+          allow get: if isOwner(userId) && isValidId(entryId);
+          allow list: if isOwner(userId);
+
+          allow create: if isOwner(userId) && isValidId(entryId) &&
+            incoming().keys().hasAll(['category', 'title', 'summary', 'details', 'tags', 'createdAt', 'updatedAt']) &&
+            incoming().keys().hasOnly(['category', 'title', 'summary', 'details', 'tags', 'createdAt', 'updatedAt']) &&
+            isValidBibleEntry(incoming());
+
+          allow update: if isOwner(userId) && isValidId(entryId) &&
+            isValidBibleEntry(incoming()) &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['category', 'title', 'summary', 'details', 'tags', 'updatedAt']);
+
+          allow delete: if isOwner(userId) && isValidId(entryId);
+        }
+
+        // Timeline events
+        match /timelineEvents/{eventId} {
+          allow get: if isOwner(userId) && isValidId(eventId);
+          allow list: if isOwner(userId);
+
+          allow create: if isOwner(userId) && isValidId(eventId) &&
+            incoming().keys().hasAll(['title', 'storyDateLabel', 'actNumber', 'orderIndex', 'description', 'characterNames', 'status', 'createdAt', 'updatedAt']) &&
+            incoming().keys().hasOnly(['title', 'storyDateLabel', 'actNumber', 'orderIndex', 'description', 'chapterId', 'characterNames', 'status', 'createdAt', 'updatedAt']) &&
+            isValidTimelineEvent(incoming());
+
+          allow update: if isOwner(userId) && isValidId(eventId) &&
+            isValidTimelineEvent(incoming()) &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'storyDateLabel', 'actNumber', 'orderIndex', 'description', 'chapterId', 'characterNames', 'status', 'updatedAt']);
+
+          allow delete: if isOwner(userId) && isValidId(eventId);
+        }
+
+        // AI Co-Author chat messages
+        match /chatMessages/{messageId} {
+          allow get: if isOwner(userId) && isValidId(messageId);
+          allow list: if isOwner(userId);
+
+          allow create: if isOwner(userId) && isValidId(messageId) &&
+            incoming().keys().hasAll(['senderRole', 'persona', 'modelId', 'text', 'createdAt', 'updatedAt']) &&
+            incoming().keys().hasOnly(['senderRole', 'persona', 'modelId', 'text', 'createdAt', 'updatedAt']) &&
+            isValidChatMessage(incoming());
+
+          allow update: if false;
+          allow delete: if isOwner(userId) && isValidId(messageId);
+        }
+      }
+    }
+  }
+}

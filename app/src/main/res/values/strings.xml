@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Inkwell</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="auth_tagline">A quiet late-night studio for outlining, world-building, and drafting your novel with a co-author that follows your lead.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_write">Write</string>
+    <string name="nav_story">Story</string>
+    <string name="nav_cast">Cast</string>
+    <string name="nav_coauthor">Co-Author</string>
+</resources>

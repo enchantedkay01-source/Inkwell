@@ -1,0 +1,207 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated author profile and global writing preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the author." },
+        "displayName": { "type": "string", "description": "Author display name." },
+        "email": { "type": "string", "description": "Author email address." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "activeNovelId": { "type": "string", "description": "Optional active novel document ID." },
+        "preferredModelId": { "type": "string", "description": "Selected Gemini model identifier." },
+        "themePreset": { "type": "string", "enum": ["OBSIDIAN_AMBER", "WARM_PARCHMENT", "FOREST_SAGE", "CLASSIC_INK"] },
+        "darkModeEnabled": { "type": "boolean", "description": "Whether dark mode is enabled." },
+        "assistantPersona": { "type": "string", "description": "Default AI co-author persona." },
+        "dailyWordGoal": { "type": "integer", "description": "Daily word count target." },
+        "wordsWrittenToday": { "type": "integer", "description": "Words logged on lastWritingDate." },
+        "lastWritingDate": { "type": "string", "description": "ISO date string for daily word count." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "email", "preferredModelId", "themePreset", "darkModeEnabled", "assistantPersona", "dailyWordGoal", "wordsWrittenToday", "lastWritingDate", "createdAt", "updatedAt"]
+    },
+    "Novel": {
+      "title": "Novel",
+      "description": "A novel project owned by the author.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "genre": { "type": "string" },
+        "logline": { "type": "string" },
+        "synopsis": { "type": "string" },
+        "targetWordCount": { "type": "integer" },
+        "writingStyle": { "type": "string" },
+        "povStyle": { "type": "string" },
+        "coverPrompt": { "type": "string" },
+        "coverLocalPath": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "title", "genre", "logline", "synopsis", "targetWordCount", "writingStyle", "povStyle", "createdAt", "updatedAt"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Chapter outline and manuscript prose.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "actNumber": { "type": "integer" },
+        "orderIndex": { "type": "integer" },
+        "summary": { "type": "string" },
+        "povCharacterName": { "type": "string" },
+        "status": { "type": "string", "enum": ["IDEA", "OUTLINED", "DRAFTING", "REVISED", "COMPLETE"] },
+        "content": { "type": "string" },
+        "wordCount": { "type": "integer" },
+        "targetWords": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "actNumber", "orderIndex", "summary", "povCharacterName", "status", "content", "wordCount", "targetWords", "createdAt", "updatedAt"]
+    },
+    "CharacterProfile": {
+      "title": "CharacterProfile",
+      "description": "Character sheet and relationship map node position.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "tagline": { "type": "string" },
+        "appearance": { "type": "string" },
+        "personalityTraits": { "type": "string" },
+        "motivations": { "type": "string" },
+        "flaws": { "type": "string" },
+        "backstory": { "type": "string" },
+        "voiceNotes": { "type": "string" },
+        "arcSummary": { "type": "string" },
+        "accentHex": { "type": "string" },
+        "posX": { "type": "number" },
+        "posY": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["name", "role", "tagline", "appearance", "personalityTraits", "motivations", "flaws", "backstory", "voiceNotes", "arcSummary", "accentHex", "posX", "posY", "createdAt", "updatedAt"]
+    },
+    "CharacterRelationship": {
+      "title": "CharacterRelationship",
+      "description": "Directed relationship edge between two characters.",
+      "type": "object",
+      "properties": {
+        "sourceCharacterId": { "type": "string" },
+        "targetCharacterId": { "type": "string" },
+        "label": { "type": "string" },
+        "relationType": { "type": "string", "enum": ["ALLY", "RIVAL", "ROMANCE", "FAMILY", "MENTOR", "SECRET", "OTHER"] },
+        "strength": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["sourceCharacterId", "targetCharacterId", "label", "relationType", "strength", "notes", "createdAt", "updatedAt"]
+    },
+    "BibleEntry": {
+      "title": "BibleEntry",
+      "description": "Novel Bible entry for lore, locations, rules, factions, glossary, or themes.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["WORLD", "LOCATION", "RULE", "FACTION", "GLOSSARY", "THEME"] },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "details": { "type": "string" },
+        "tags": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["category", "title", "summary", "details", "tags", "createdAt", "updatedAt"]
+    },
+    "TimelineEvent": {
+      "title": "TimelineEvent",
+      "description": "Chronological event on the novel timeline.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "storyDateLabel": { "type": "string" },
+        "actNumber": { "type": "integer" },
+        "orderIndex": { "type": "integer" },
+        "description": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "characterNames": { "type": "array" },
+        "status": { "type": "string", "enum": ["PLANNED", "DRAFTED", "FINAL"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "storyDateLabel", "actNumber", "orderIndex", "description", "characterNames", "status", "createdAt", "updatedAt"]
+    },
+    "ChatMessageRecord": {
+      "title": "ChatMessageRecord",
+      "description": "Multi-turn AI co-author chat message scoped to a novel.",
+      "type": "object",
+      "properties": {
+        "senderRole": { "type": "string", "enum": ["USER", "MODEL"] },
+        "persona": { "type": "string" },
+        "modelId": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["senderRole", "persona", "modelId", "text", "createdAt", "updatedAt"]
+    },
+    "DictionaryEntryRecord": {
+      "title": "DictionaryEntryRecord",
+      "description": "Saved or recent dictionary lookup for the author.",
+      "type": "object",
+      "properties": {
+        "word": { "type": "string" },
+        "partOfSpeech": { "type": "string" },
+        "definition": { "type": "string" },
+        "synonyms": { "type": "array" },
+        "antonyms": { "type": "array" },
+        "usageExample": { "type": "string" },
+        "literaryTip": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["word", "partOfSpeech", "definition", "synonyms", "antonyms", "usageExample", "literaryTip", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Author profile and preferences."
+    },
+    "/users/{userId}/novels/{novelId}": {
+      "schema": { "$ref": "#/entities/Novel" },
+      "description": "Author's novels."
+    },
+    "/users/{userId}/novels/{novelId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/Chapter" },
+      "description": "Chapters inside a novel."
+    },
+    "/users/{userId}/novels/{novelId}/characters/{characterId}": {
+      "schema": { "$ref": "#/entities/CharacterProfile" },
+      "description": "Characters inside a novel."
+    },
+    "/users/{userId}/novels/{novelId}/relationships/{relationshipId}": {
+      "schema": { "$ref": "#/entities/CharacterRelationship" },
+      "description": "Character relationships inside a novel."
+    },
+    "/users/{userId}/novels/{novelId}/bibleEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/BibleEntry" },
+      "description": "Novel Bible entries inside a novel."
+    },
+    "/users/{userId}/novels/{novelId}/timelineEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/TimelineEvent" },
+      "description": "Timeline events inside a novel."
+    },
+    "/users/{userId}/novels/{novelId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessageRecord" },
+      "description": "AI co-author chat messages inside a novel."
+    },
+    "/users/{userId}/dictionaryHistory/{termId}": {
+      "schema": { "$ref": "#/entities/DictionaryEntryRecord" },
+      "description": "Author's dictionary lookup history."
+    }
+  }
+}

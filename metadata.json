@@ -1,0 +1,6 @@
+{
+  "name": "Inkwell",
+  "description": "A distraction-free AI novel writing studio with outlining, character arcs, relationship mapping, novel bible, timeline tracking, built-in dictionary, cover studio, EPUB/PDF/DOCX export, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
