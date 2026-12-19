@@ -426,7 +426,7 @@ private fun NovelHeroCard(
                         )
                     } else {
                         Image(
-                            painter = painterResource(id = R.drawable.img_default_cover_1797684006827),
+                            painter = painterResource(id = R.drawable.img_default_cover_1797685561207),
                             contentDescription = "Default novel cover",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
@@ -825,7 +825,7 @@ private fun EmptyLibraryCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
-                painter = painterResource(id = R.drawable.img_default_cover_1797684006827),
+                painter = painterResource(id = R.drawable.img_default_cover_1797685561207),
                 contentDescription = "New novel cover artwork",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

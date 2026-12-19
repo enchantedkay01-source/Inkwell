@@ -132,12 +132,12 @@ private fun InkwellRoot(prefsRepo: PreferencesRepository) {
         onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
-    if (currentUser == null) {
+    val user = currentUser
+    if (user == null) {
         AuthScreen(onAuthSuccess = { currentUser = Firebase.auth.currentUser })
     } else {
-        val uid = currentUser!!.uid
-        key(uid) {
-            InkwellWorkspace(uid = uid, prefsRepo = prefsRepo)
+        key(user.uid) {
+            InkwellWorkspace(uid = user.uid, prefsRepo = prefsRepo)
         }
     }
 }
